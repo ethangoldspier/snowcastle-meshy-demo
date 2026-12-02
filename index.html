@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snowcastle × Meshy: ship content packs faster</title>
+<meta name="description" content="How Snowcastle Games could use Meshy to make Ikonei Island props in minutes.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+<style>
+:root{--bg:#f7f8f4;--bg2:#eef3e2;--panel:#fff;--ink:#151515;--text:#2a2c2a;--muted:#5d625e;--lime:#c5f955;--green:#3f7a00;--pink:#e0337c;--line:rgba(0,0,0,.08);--shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(0,0,0,.06)}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,sans-serif;color:var(--text);background:var(--bg)}
+h1,h2,h3,.num,.big,.brandbar,.stats b,.step,button.primary{font-family:Barlow,Inter,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+a{color:var(--green)}
+/* brand bar */
+.brandbar{display:flex;align-items:center;gap:14px;padding:16px 0 4px}
+.brandbar .meshy{height:46px}.brandbar .snow{height:22px;opacity:.95}
+.brandbar img{filter:brightness(0)}.brandbar .x{color:var(--muted);font-size:20px;font-weight:500}
+/* hero */
+header.hero{background:radial-gradient(1000px 500px at 80% 0%,rgba(197,249,85,.45),transparent 60%),var(--bg2);color:var(--ink);padding:0 0 36px;border-bottom:1px solid var(--line)}
+.hero .wrap.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-areas:"text viewer" "controls viewer";column-gap:36px;row-gap:14px;align-items:start;margin-top:18px}
+.h-text{grid-area:text}.h-controls{grid-area:controls}.hero .viewer{grid-area:viewer;align-self:center}
+@media (max-width:860px){.hero .wrap.grid{grid-template-columns:1fr;grid-template-areas:"text" "viewer" "controls"}}
+h1{font-size:clamp(32px,4.2vw,46px);font-weight:600;line-height:1.05;margin:0 0 12px;color:var(--ink)}
+h1 em{font-style:normal;background:linear-gradient(transparent 58%,var(--lime) 58%,var(--lime) 92%,transparent 92%)}
+.hero .h-text p{font-size:18px;margin:0;color:var(--text)}
+.briefs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{border:1px solid rgba(0,0,0,.12);background:var(--panel);color:var(--text);border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer}
+.chip:hover{border-color:var(--green)}
+.chip[aria-pressed=true]{background:var(--lime);color:#111;border-color:#a6dc3a;font-weight:600}
+.prompt{background:var(--panel);border:1px solid rgba(0,0,0,.12);border-radius:10px;padding:10px 12px;font-size:14px;color:var(--muted)}
+button.primary{background:var(--lime);color:#111;border:0;border-radius:10px;padding:12px 18px;font-size:18px;font-weight:700;cursor:pointer;margin-top:10px;width:100%;box-shadow:0 2px 0 #9fd432,0 6px 18px rgba(103,184,0,.25)}
+button.primary:hover{filter:brightness(1.05)}
+button.primary:disabled{opacity:.6;cursor:wait}
+.steps{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:4px 16px;margin:12px 0 0}
+.steps li{display:flex;gap:8px;align-items:center;padding:2px 0;color:var(--muted);font-size:14px}
+.dot{width:20px;height:20px;border-radius:50%;border:2px solid #c9ccc6;flex:none;display:grid;place-items:center;font-size:11px}
+.steps li.active{color:var(--ink);font-weight:600}.steps li.active .dot{border-color:var(--green);animation:pulse 1s infinite}
+.steps li.done{color:var(--ink)}.steps li.done .dot{background:var(--lime);border-color:var(--lime);color:#111}
+@keyframes pulse{50%{box-shadow:0 0 0 5px rgba(197,249,85,.2)}}
+.compare{margin:10px 0 0;font-size:14px;color:var(--muted)}.compare b{color:var(--text)}
+.roi-link{display:inline-block;margin-top:12px;font-weight:600;font-size:14px}
+/* viewer */
+.viewer{background:radial-gradient(circle at 50% 55%,#fff 0%,#f4f8ea 55%,#e3edcb 100%);border:0;border-radius:16px;position:relative;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.18)}
+.viewer model-viewer{position:relative;width:100%;height:400px;background:transparent;--poster-color:transparent}
+.viewer img.logo{position:absolute;left:14px;bottom:76px;width:22%;z-index:2;pointer-events:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))}
+.overlay{position:absolute;inset:6px 0 64px;display:flex;align-items:flex-start;justify-content:center;text-align:center;padding:18px 20px;pointer-events:none;font-family:Barlow,sans-serif;z-index:2}
+.overlay .big{display:block;font-size:38px;font-weight:700;line-height:1.1;color:var(--ink)}
+.overlay .sub{display:block;margin-top:4px;font-size:20px;font-weight:600;color:var(--green)}
+.bar{position:relative;z-index:2;height:6px;background:rgba(0,0,0,.06)}.bar i{display:block;height:100%;width:0;background:#8fd61f;transition:width .3s}
+.stats{position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border-top:1px solid var(--line)}
+.stats div{background:#fff;padding:10px;text-align:center}
+.stats b{display:block;font-size:20px;color:var(--ink)}.stats span{font-size:12px;color:var(--muted)}
+@media (max-width:520px){.stats{grid-template-columns:repeat(2,1fr)}.viewer img.logo{bottom:154px;width:34%}}
+/* sections */
+section{padding:48px 0;border-bottom:1px solid var(--line)}
+h2{font-size:32px;font-weight:600;line-height:1.15;margin:0 0 6px;color:var(--ink)}
+.lead{color:var(--muted);margin:0 0 22px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{background:var(--panel);border:0;box-shadow:var(--shadow);border-radius:14px;padding:20px}
+.card h3{margin:0 0 4px;font-size:20px;font-weight:600;color:var(--ink)}
+.card p{margin:0;color:var(--muted);font-size:15px}
+.num{font-size:34px;font-weight:700;color:var(--green);line-height:1.1;margin-bottom:4px}
+.logos{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;margin-top:14px}
+.logo-tile{display:flex;flex-direction:column;align-items:center;gap:10px;background:var(--panel);border:0;box-shadow:var(--shadow);border-radius:14px;padding:20px 12px;font-weight:600;font-size:15px;color:var(--ink)}
+.logo-tile img{width:44px;height:44px;opacity:.9}
+/* ROI */
+.roi{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+@media (max-width:820px){.roi{grid-template-columns:1fr}}
+.field{margin-bottom:14px}
+.field .top{display:flex;justify-content:space-between;font-size:14px}
+.field output{font-weight:700;color:var(--ink)}
+input[type=range]{width:100%;accent-color:#67b800}
+.result{background:#f1fbdc;border:2px solid var(--lime);border-radius:16px;padding:22px;color:var(--text)}
+.big{font-size:44px;font-weight:700;line-height:1.1;color:var(--green)}
+.result .row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.result .row b{color:var(--ink)}
+.result .row:last-child{border:0}
+.assump{font-size:13px;color:var(--muted);margin-top:10px}
+/* plan */
+.phase .step{font-size:13px;font-weight:700;color:var(--pink);text-transform:uppercase;letter-spacing:.06em}
+.ask{background:var(--lime);border:0;border-radius:16px;padding:20px;margin-top:16px;font-size:18px;color:var(--ink)}
+.ask b{color:#111}
+footer{padding:24px 0 40px;font-size:13px;color:var(--muted)}
+footer p{margin:0 0 4px}
+</style>
+</head>
+<body>
+
+<header class="hero" id="forge">
+  <div class="wrap brandbar"><img class="meshy" src="img/meshy-logo-white.svg" alt="Meshy"><span class="x">×</span><img class="snow" src="img/snowcastle-logo-white.webp" alt="Snowcastle Games"></div>
+  <div class="wrap grid">
+    <div class="h-text">
+      <h1>Make Ikonei's next props in <em>minutes</em>, not months.</h1>
+      <p>Meshy turns a one-line brief into a game-ready prop in about 2 minutes. Try it: these are real Meshy models I made.</p>
+    </div>
+    <div class="h-controls">
+        <div class="briefs" role="group" aria-label="Choose a prop">
+          <button class="chip" data-slug="workbench" aria-pressed="true">🔨 Workbench</button>
+          <button class="chip" data-slug="statue" aria-pressed="false">🗿 Guardian statue</button>
+          <button class="chip" data-slug="chest" aria-pressed="false">💰 Pirate chest</button>
+        </div>
+        <div class="prompt" id="prompt"></div>
+        <button class="primary" id="run">Generate with Meshy ▶</button>
+        <ol class="steps" id="steps">
+          <li><span class="dot">1</span>Brief</li>
+          <li><span class="dot">2</span>Preview mesh</li>
+          <li><span class="dot">3</span>Textures</li>
+          <li><span class="dot">4</span>Game-ready model</li>
+        </ol>
+        <p class="compare"><b>By hand:</b> ~1 day. <b>With Meshy:</b> ~2 minutes plus an artist's cleanup.</p>
+        <a class="roi-link" href="#roi">See what it's worth to Snowcastle ↓</a>
+    </div>
+    <div class="viewer">
+        <img class="logo" src="img/ikonei-logo.png" alt="Ikonei Island logo">
+        <div class="bar"><i id="bar"></i></div>
+        <model-viewer id="mv" camera-controls auto-rotate shadow-intensity="1" exposure="1.05" interaction-prompt="none" alt="Meshy-generated prop"></model-viewer>
+        <div class="overlay" id="overlay"><div id="hint"><span class="big">Drag me around.</span><span class="sub">Then pick a prop and press Generate ▶</span></div></div>
+        <div class="stats">
+          <div><b id="s-time">–</b><span>to generate</span></div>
+          <div><b id="s-poly">–</b><span>polygons</span></div>
+          <div><b id="s-fmt">–</b><span>format</span></div>
+          <div><b id="s-size">–</b><span>file size</span></div>
+        </div>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <h2>How your team would use it</h2>
+    <p class="lead">Meshy makes the filler, so your artists keep the hero work.</p>
+    <div class="grid3">
+      <div class="card"><div class="num">1</div><h3>Describe it</h3><p>Type a one-line brief, or start from your own concept art so it matches Ikonei's style.</p></div>
+      <div class="card"><div class="num">2</div><h3>Get a model in ~2 minutes</h3><p>A textured 3D model, ready to drop into your engine.</p></div>
+      <div class="card"><div class="num">3</div><h3>Your artist finishes it</h3><p>Polish, approve, ship. Your art lead decides what goes in the game.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="tools">
+  <div class="wrap">
+    <h2>Drop it straight into your tools</h2>
+    <p class="lead">Meshy has plugins for the software your team already uses.</p>
+    <div class="logos"><div class="logo-tile"><img src="img/logos/unity.svg" alt="Unity logo">Unity</div><div class="logo-tile"><img src="img/logos/unrealengine.svg" alt="Unreal Engine logo">Unreal Engine</div><div class="logo-tile"><img src="img/logos/blender.svg" alt="Blender logo">Blender</div><div class="logo-tile"><img src="img/logos/godotengine.svg" alt="Godot logo">Godot</div><div class="logo-tile"><img src="img/logos/autodeskmaya.svg" alt="Maya logo">Maya</div></div>
+  </div>
+</section>
+
+<section id="roi">
+  <div class="wrap">
+    <h2>What it's worth to Snowcastle</h2>
+    <p class="lead">Set your own numbers; every default is an assumption.</p>
+    <div class="roi">
+      <div>
+        <div class="field"><div class="top"><span>Props needed per month</span><output id="o-props"></output></div><input type="range" id="props" min="10" max="300" step="5" value="60"></div>
+        <div class="field"><div class="top"><span>Artist hours per prop today</span><output id="o-hours"></output></div><input type="range" id="hours" min="2" max="24" step="1" value="8"></div>
+        <div class="field"><div class="top"><span>Share of props Meshy can do</span><output id="o-share"></output></div><input type="range" id="share" min="10" max="90" step="5" value="50"></div>
+        <div class="field"><div class="top"><span>Cleanup hours per Meshy prop</span><output id="o-cleanup"></output></div><input type="range" id="cleanup" min="0.5" max="6" step="0.5" value="2"></div>
+        <div class="field"><div class="top"><span>Artist cost per hour (USD)</span><output id="o-rate"></output></div><input type="range" id="rate" min="30" max="120" step="5" value="65"></div>
+              </div>
+      <div class="result" aria-live="polite">
+        <div>Artist time freed each month</div>
+        <div class="big" id="r-hours">–</div>
+        <div id="r-fte" style="opacity:.85;margin-bottom:8px">–</div>
+        <div class="row"><span>Value of artist time freed / year</span><b id="r-value">–</b></div>
+        <div class="row"><span>Extra props your team could make / month</span><b id="r-extra">–</b></div>
+        <div class="row"><span>Meshy props per month</span><b id="r-meshy">–</b></div>
+      </div>
+    </div>
+    <p class="assump" id="assump"></p>
+  </div>
+</section>
+
+<section id="plan">
+  <div class="wrap">
+    <h2>Start small, prove it, then scale</h2>
+    <p class="lead">Your art lead owns the pass/fail bar.</p>
+    <div class="grid3">
+      <div class="card phase"><div class="step">Step 1 · 30 days</div><h3>Pilot on your backlog</h3><p>Two artists run 50 real props; pass if 60% ship after ≤2 h of cleanup.</p></div>
+      <div class="card phase"><div class="step">Step 2</div><h3>Team rollout</h3><p>Shared workspace and role permissions for the whole art team.</p></div>
+      <div class="card phase"><div class="step">Step 3 · optional</div><h3>Player creation</h3><p>The Meshy API could let players generate their own island items.</p></div>
+    </div>
+    <div class="card" style="margin-top:16px"><h3>Security, up front</h3><p>SOC 2, GDPR and a full subprocessor list on day one, so review runs alongside the pilot.</p></div>
+    <div class="ask"><b>My ask:</b> 30 minutes next week with you and your lead artist to pick the 50 pilot props.</div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>Prototype for a sales exercise by Ethan Goldspier; not affiliated with Snowcastle Games. Ikonei Island screenshot and logo © Snowcastle Games. Meshy, Snowcastle and software logos belong to their owners.</p>
+    <p>The 3D models are real Meshy text-to-3D outputs I generated on Dec 2, 2026; the Forge replays them rather than calling Meshy live.</p>
+  </div>
+</footer>
+
+<script>
+const ASSETS = {
+  workbench:{prompt:"Wooden crafting workbench with hammer, saw and rope, stylized cozy island style",seconds:93,kb:372},
+  statue:{prompt:"Ancient mossy guardian statue with glowing blue runes, stylized cozy island style",seconds:119,kb:280},
+  chest:{prompt:"Pirate treasure chest overflowing with gold coins, stylized cozy island style",seconds:93,kb:400}
+};
+let current = 'workbench', running = false;
+const $ = id => document.getElementById(id);
+const chips = document.querySelectorAll('.chip');
+const steps = [...document.querySelectorAll('#steps li')];
+const HINT = '<span class="big">Drag me around.</span><span class="sub">Then pick a prop and press Generate ▶</span>';
+
+function select(slug){
+  if (running) return;
+  current = slug;
+  chips.forEach(c => c.setAttribute('aria-pressed', c.dataset.slug === slug));
+  $('prompt').textContent = '“' + ASSETS[slug].prompt + '”';
+  steps.forEach(s => s.className = '');
+  $('bar').style.width = '0';
+  $('mv').src = 'models/statue.glb'; $('mv').style.visibility = 'visible';
+  $('hint').innerHTML = HINT; $('overlay').style.display = 'flex';
+  ['s-time','s-poly','s-fmt','s-size'].forEach(i => $(i).textContent = '–');
+  $('run').textContent = 'Generate with Meshy ▶';
+}
+chips.forEach(c => c.addEventListener('click', () => select(c.dataset.slug)));
+
+$('run').addEventListener('click', async () => {
+  if (running) return;
+  running = true; $('run').disabled = true; $('run').textContent = 'Generating…';
+  const a = ASSETS[current];
+  $('mv').style.visibility = 'hidden';
+  $('hint').innerHTML = '<span class="big">Meshy is working…</span>';
+  for (const [i,pct,ms] of [[0,10,500],[1,45,1100],[2,90,1300],[3,100,600]]){
+    steps.forEach((s,j) => s.className = j < i ? 'done' : j === i ? 'active' : '');
+    $('bar').style.width = pct + '%';
+    await new Promise(r => setTimeout(r, ms));
+  }
+  steps.forEach(s => s.className = 'done');
+  $('mv').src = `models/${current}.glb`;
+  $('mv').style.visibility = 'visible';
+  $('overlay').style.display = 'none';
+  $('s-time').textContent = `${Math.floor(a.seconds/60)}m ${a.seconds%60}s`;
+  $('s-poly').textContent = '~15k';
+  $('s-fmt').textContent = 'GLB';
+  $('s-size').textContent = a.kb + ' KB';
+  running = false; $('run').disabled = false; $('run').textContent = 'Generate again ▶';
+});
+
+const fmt = n => '$' + Math.round(n).toLocaleString('en-US');
+function calc(){
+  const v = id => +$(id).value;
+  const props=v('props'), hours=v('hours'), share=v('share')/100, cleanup=v('cleanup'), rate=v('rate');
+  $('o-props').textContent=props; $('o-hours').textContent=hours+' h'; $('o-share').textContent=Math.round(share*100)+'%';
+  $('o-cleanup').textContent=cleanup+' h'; $('o-rate').textContent='$'+rate;
+  const meshyProps = props*share;
+  const freed = Math.max(0, meshyProps*(hours-cleanup));
+  $('r-hours').textContent = Math.round(freed).toLocaleString('en-US') + ' hours';
+  $('r-fte').textContent = `≈ ${(freed/140).toFixed(1)} full-time artists`;
+  $('r-value').textContent = fmt(freed*rate*12);
+  $('r-extra').textContent = Math.round(freed/hours).toLocaleString('en-US');
+  $('r-meshy').textContent = Math.round(meshyProps).toLocaleString('en-US');
+  $('assump').textContent = 'Assumes 140 work hours per artist-month; freed time goes to hero art and faster updates, not headcount cuts.';
+}
+document.querySelectorAll('#roi input').forEach(i => i.addEventListener('input', calc));
+select('workbench'); calc();
+</script>
+</body>
+</html>
