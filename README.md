@@ -6,7 +6,7 @@ A one-page, buyer-facing demo showing how Snowcastle Games could use Meshy to ma
 
 ## What's on the page
 
-- **Prop Forge:** pick a prop, press Generate, then drag the 3D model around.
+- **Try it:** pick a prop, press Generate, then drag the 3D model around.
 - **Tools:** the software Meshy has plugins for.
 - **Value calculator:** sliders for your own numbers; every default is an assumption.
 - **Pilot plan and next step.**
